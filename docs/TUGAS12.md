@@ -39,7 +39,7 @@ cd frontend && npm test
 ```bash
 git checkout before-optimization
 cd frontend && npm install && npm run build && npm run preview
-# backend harus jalan (npm run start:dev) dan seed sudah dijalankan
+# backend harus jalan (cd backend && npm run start:dev) dan seed sudah dijalankan
 ```
 Buka `http://localhost:4173` di Chrome **Incognito** → DevTools → Lighthouse → Mode *Navigation*, kategori *Performance*, jalankan untuk **Mobile** dan **Desktop**.
 
