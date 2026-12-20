@@ -34,7 +34,7 @@ export default function StudentForm({ editing, onSubmit, onCancel, submitting })
         value={values[name]}
         onChange={handleChange}
         placeholder={placeholder}
-        className={`w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 ${
+        className={`w-full rounded-lg border px-3 py-2 text-base outline-none focus:ring-2 sm:text-sm focus:ring-blue-500 ${
           errors[name] ? 'border-red-500' : 'border-slate-300'
         }`}
       />

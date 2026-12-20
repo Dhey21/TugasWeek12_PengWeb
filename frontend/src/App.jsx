@@ -84,21 +84,25 @@ export default function App() {
     }
   }, []);
 
-  const handleEdit = useCallback((student) => setEditing(student), []);
+  const handleEdit = useCallback((student) => {
+    setEditing(student);
+    // di mobile form berada di bawah daftar, jadi gulir ke form saat tombol Ubah ditekan
+    document.getElementById('form-mahasiswa')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-5 p-4 md:p-6">
+    <main className="mx-auto w-full max-w-6xl space-y-5 overflow-x-hidden p-3 sm:p-4 md:p-6">
       <Hero />
       <StatsBar stats={stats} />
 
       {error && <p role="alert" className="rounded-lg bg-red-100 p-3 text-sm text-red-700">{error}</p>}
 
       <div className="grid gap-5 md:grid-cols-3">
-        <div className="md:col-span-1">
+        <div id="form-mahasiswa" className="order-2 min-w-0 scroll-mt-4 md:order-1 md:col-span-1">
           <StudentForm editing={editing} onSubmit={handleSubmit} onCancel={() => setEditing(null)} submitting={submitting} />
         </div>
 
-        <section className="space-y-3 md:col-span-2">
+        <section className="order-1 min-w-0 space-y-3 md:order-2 md:col-span-2">
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="search"
@@ -106,13 +110,13 @@ export default function App() {
               placeholder="Cari nama atau NIM..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:ring-2 focus:ring-blue-500 sm:text-sm"
             />
             <select
               aria-label="Filter jurusan"
               value={major}
               onChange={(e) => setMajor(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:w-auto sm:max-w-[14rem] sm:text-sm"
             >
               <option value="all">Semua jurusan</option>
               {majors.map((m) => (
