@@ -1,14 +1,37 @@
 # TugasWeek10_Pengweb
- REST API data mahasiswa untuk Tugas Bab 10 (Perancangan dan Pemrograman Web).
+
+Aplikasi data mahasiswa (fullstack) untuk mata kuliah Perancangan dan Pemrograman Web.
+
+- **Backend** (Tugas Bab 10): REST API NestJS + Prisma + PostgreSQL — folder root (`src/`, `prisma/`).
+- **Frontend** (Tugas Bab 12): React + Vite + Tailwind CSS — folder [`frontend/`](frontend).
 
 ## Deskripsi
-Backend sederhana untuk mengelola data mahasiswa (nama, NIM, jurusan) yang dibangun dengan NestJS. Data disimpan permanen di database PostgreSQL melalui Prisma ORM, sehingga tetap ada setelah server di-restart.
+Aplikasi untuk mengelola data mahasiswa (nama, NIM, jurusan): tambah, ubah, hapus, cari (nama/NIM), filter jurusan, dan statistik jumlah mahasiswa per jurusan. Data disimpan permanen di PostgreSQL.
 
-Fitur:
-- CRUD data mahasiswa (create, read, update, delete)
-- Filter data berdasarkan jurusan
-- Statistik jumlah mahasiswa (total dan per jurusan)
+## Cara menjalankan
+```bash
+# 1) Backend (port 3000)
+cp .env.example .env            # sesuaikan user/password DB
+npm install
+npx prisma migrate dev
+npm run prisma:seed             # 3 data awal + 150 data tambahan
+npm run start:dev
 
+# 2) Frontend (port 5173, proxy /api -> localhost:3000)
+cd frontend
+npm install
+npm run dev
+```
+
+## Tugas 12 — Testing + Optimisasi Performa
+Detail lengkap (kontrak fungsi, hasil test, audit Lighthouse sebelum/sesudah) ada di [`docs/TUGAS12.md`](docs/TUGAS12.md).
+
+```bash
+cd frontend
+npm test                         # unit test Vitest (24 test, 3 fungsi)
+```
+
+Versi sebelum optimisasi ditandai git tag `before-optimization`; versi sesudah optimisasi adalah `main`.
 
 ## Screenshot
-Screenshot setiap tahapan [`docs/screenshots`](docs/screenshots).
+Screenshot setiap tahapan ada di [`docs/screenshots`](docs/screenshots).

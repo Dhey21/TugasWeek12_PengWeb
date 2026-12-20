@@ -1,16 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createStudent, deleteStudent, getStats, getStudents, updateStudent } from './api/students';
 import { filterStudents } from './utils/filterStudents';
+import { paginate } from './utils/paginate';
+import { useDebounce } from './hooks/useDebounce';
 import Hero from './components/Hero';
 import StatsBar from './components/StatsBar';
 import StudentForm from './components/StudentForm';
 import StudentRow from './components/StudentRow';
+import Pagination from './components/Pagination';
+
+const PAGE_SIZE = 10;
 
 export default function App() {
   const [students, setStudents] = useState([]);
   const [stats, setStats] = useState(null);
   const [query, setQuery] = useState('');
   const [major, setMajor] = useState('all');
+  const [page, setPage] = useState(1);
   const [editing, setEditing] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -33,9 +39,23 @@ export default function App() {
     load();
   }, []);
 
-  // BASELINE: filter dihitung ulang di setiap render & setiap ketikan
-  const filtered = filterStudents(students, { query, major });
-  const majors = [...new Set(students.map((s) => s.major))].sort();
+  // OPTIMISASI 1 (debounce): pencarian baru diproses 300ms setelah user berhenti mengetik
+  const debouncedQuery = useDebounce(query, 300);
+
+  // OPTIMISASI 2 (useMemo): hasil filter & daftar jurusan hanya dihitung ulang bila inputnya berubah
+  const filtered = useMemo(
+    () => filterStudents(students, { query: debouncedQuery, major }),
+    [students, debouncedQuery, major],
+  );
+  const majors = useMemo(() => [...new Set(students.map((s) => s.major))].sort(), [students]);
+
+  // OPTIMISASI 3 (pagination): hanya 10 baris yang dirender per halaman
+  const pageData = useMemo(() => paginate(filtered, page, PAGE_SIZE), [filtered, page]);
+
+  // kembali ke halaman 1 setiap kali kriteria pencarian/filter berubah
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedQuery, major]);
 
   const handleSubmit = async (values) => {
     setSubmitting(true);
@@ -53,7 +73,8 @@ export default function App() {
     }
   };
 
-  const handleDelete = async (student) => {
+  // OPTIMISASI 4 (useCallback): referensi fungsi stabil agar React.memo pada StudentRow efektif
+  const handleDelete = useCallback(async (student) => {
     if (!window.confirm(`Hapus ${student.name}?`)) return;
     try {
       await deleteStudent(student.id);
@@ -61,7 +82,9 @@ export default function App() {
     } catch (e) {
       setError(e.message);
     }
-  };
+  }, []);
+
+  const handleEdit = useCallback((student) => setEditing(student), []);
 
   return (
     <main className="mx-auto max-w-6xl space-y-5 p-4 md:p-6">
@@ -98,7 +121,7 @@ export default function App() {
             </select>
           </div>
 
-          <p className="text-sm text-slate-600">Menampilkan {filtered.length} dari {students.length} mahasiswa</p>
+          <p className="text-sm text-slate-600">Menampilkan {pageData.items.length} dari {filtered.length} hasil ({students.length} total mahasiswa)</p>
 
           {loading ? (
             <p className="text-slate-500">Memuat data...</p>
@@ -106,12 +129,13 @@ export default function App() {
             <p className="rounded-xl bg-white p-6 text-center text-slate-500">Tidak ada data yang cocok.</p>
           ) : (
             <ul className="space-y-2">
-              {/* BASELINE: semua data dirender sekaligus */}
-              {filtered.map((s) => (
-                <StudentRow key={s.id} student={s} onEdit={setEditing} onDelete={handleDelete} />
+              {pageData.items.map((s) => (
+                <StudentRow key={s.id} student={s} onEdit={handleEdit} onDelete={handleDelete} />
               ))}
             </ul>
           )}
+
+          <Pagination {...pageData} onChange={setPage} />
         </section>
       </div>
     </main>

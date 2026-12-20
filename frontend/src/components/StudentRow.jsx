@@ -1,11 +1,18 @@
+import { memo } from 'react';
 import { avatarIndex } from '../utils/avatar';
 
-export default function StudentRow({ student, onEdit, onDelete }) {
+// React.memo: baris tidak dirender ulang selama props-nya sama
+function StudentRow({ student, onEdit, onDelete }) {
   return (
     <li className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm">
+      {/* OPTIMISASI GAMBAR: webp 96px untuk tampilan 48px (retina 2x), lazy, ukuran eksplisit */}
       <img
-        src={`/img/avatars/a${avatarIndex(student.id)}.jpg`}
+        src={`/img/avatars/a${avatarIndex(student.id)}.webp`}
         alt={`Foto ${student.name}`}
+        width="48"
+        height="48"
+        loading="lazy"
+        decoding="async"
         className="h-12 w-12 shrink-0 rounded-full object-cover"
       />
       <div className="min-w-0 flex-1">
@@ -23,3 +30,5 @@ export default function StudentRow({ student, onEdit, onDelete }) {
     </li>
   );
 }
+
+export default memo(StudentRow);
